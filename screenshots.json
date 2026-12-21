@@ -1,10 +1,9 @@
 [
-  "assets/screenshots/v6-panel-light.png",
-  "assets/screenshots/v6-panel-dark.png",
-  "assets/screenshots/v6-card-detail.png",
-  "assets/screenshots/v6-wand-generic.png",
-  "assets/screenshots/v6-wand-design.png",
-  "assets/screenshots/v6-suggest-bar.png",
-  "assets/screenshots/v6-design-output.png",
-  "assets/screenshots/demo-mode-suggest-flow-v6.gif"
+  "assets/screenshots/v12-settings-light.png",
+  "assets/screenshots/v12-settings-dark.png",
+  "assets/screenshots/v12-inplace-revert.png",
+  "assets/screenshots/v12-context-menu.png",
+  "assets/screenshots/v12-slot-drawer.png",
+  "assets/screenshots/v12-diff-drawer.png",
+  "assets/screenshots/demo-v12-flow.gif"
 ]

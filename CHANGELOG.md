@@ -3,6 +3,44 @@
 本文件记录 dsh-prompt-enhance(提示词附魔棒)的版本变更。
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/),版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.2.0] — 2026-12-21
+
+模式内核与路由底层精修 + 零隐私演示图集与双语文档焕新：保留 v1.1 前端 Zero-Dock 无感交互及全部对外 API 契约不变，根治 6 个底层优化质量硬伤并修复深色主题选中态对比度。
+
+### 修复与重构
+- **解除 `auto` 模式 140 字截断**：`lib/lenses.js` 的 `buildLensCatalogForRouter()` 废除 `.slice(0, 140)`，对所有内置风格 100% 注入完整无截断正文（外部自定义透镜保留 `1500` 字安全上限），让默认 `auto` 拥有与手动指定风格一致的满血专业准则。
+- **拆分独立「代码动画」模式 `prompts/lenses/motion.md`**：将 SVG / Canvas 2D / WebGL2 (`GLSL 300 es`) / Three.js / Remotion 从 `creative.md` 独立拆分为 `motion`（`formatPolicy: 'technical-markdown'`，保留技术反引号与列表），`creative.md` 收纯为 AI 绘画与视频六子模式（`formatPolicy: 'structured-plain'`）；`lib/client.js` 同步补齐 `motion` 兜底条目与播放帧 SVG 图标。
+- **高门槛防膨胀锁与比例原则**：`prompts/router.md` 与 `prompts/lenses/agentic.md` 明确仅 `/plan`、`/goal`、多智能体协作或大型跨阶段系统拆解才路由至 `agentic`；`coding.md` 与 `agentic.md` 同步写入篇幅与复杂度成正比原则。
+- **技能相关性检索与环境隔离铁律 (`lib/context-engine.js` + `prompts/core.md`)**：`fetchVisibleSkills` 按 `userText` 的英文技术词与中文二元词组本地打分，仅保留得分 `> 0` 的 Top 4（总长 ≤ 300 字，零命中零注入）；注入块与 `core.md` 明确【环境隔离铁律】，严禁代码工作区事实污染无关通用或创作指令。
+- **追问预算封顶 (`≤ 2` 槽位)**：移除 `creative.md` 中低价值的画质档位与译法追问；`core.md` 限定单次 `0 ~ 2` 个高分歧【待确认】；`lib/slots-ast.js` 新增确定性硬封顶 `capSlots(text, 2)` 并在 `lib/index.js` 接入，第 3 个及之后的槽位自动收敛为首候选值。
+- **修复重试 `resolvedLens` 丢失并移除伪格式清理警告 (`lib/index.js`)**：抽离 `extractAndCleanOutput()`，在首次、截断重试与校验重试后均动态刷新 `resolvedLens` / `resolvedIntent` / `formatPolicy`；静默清理 `**` 等格式符不再写入 `result.warning`。
+- **修复深色主题高对比度前景令牌 (`lib/client.js`)**：为 `.pwe-mode-check`、`.pwe-pill.pwe-selected`、`.pwe-dock-btn.pwe-primary` 与 `.pwe-toggle.pwe-on::after` 改用 `--dsw-alias-label-primary-foreground`，避免深色主题下浅色背景出现白底白字；同步微调 `.pwe-dock-panel` 底部留白。
+- **演示图集与双语文档焕新**：淘汰旧版 `v6-*` 截图，采集 6 张零隐私 2x Retina 高清静态图与 1 张 `demo-v12-flow.gif`；重写 `README.md` / `README.en.md` 并更新 `screenshots.json`、`docs/awesome-listing.yml`。
+
+## [1.1.0] — 2026-12-21
+
+消费级 UI/UX 减法重构：保留 v1.0 全部后端能力与接口契约不变，将前端交互全面收敛为 DSH `0.3.0-rc.4` 原生输入框视觉体系，消除工程感顶栏与术语噪音。
+
+### 变更与优化
+- **Zero-Dock 原位交互 (`conversation.input.right`)**：平时仅渲染 1 个干净的 `28×28` 星星按钮（移除小蓝点与独立下拉箭头）；优化进行中原位显示柔和呼吸星标与 `优化中…`；无待补充项的常规优化完成后输入框上方保持 0px，仅在星星左侧原位浮现轻量胶囊按钮 `↩ 还原` / `↪ 恢复`。
+- **单键无损乒乓切换**：点击 `↩ 还原` 前若用户手动改过优化稿，底层自动保护手改内容为可恢复稿；切回原始草稿后按钮变为 `↪ 恢复`，再点即无损恢复刚才的优化稿/手改稿，双向零丢失。
+- **右键微菜单**：右键星星按钮弹出使用 DSH 原生菜单令牌（`--dsw-specific-menu` / `--dsw-alias-border-l1`）的 `188px` 浮层，收口 `⇄ 查看修改对比`、`↻ 重新优化` 与 `当前对话优化风格` 单选列表。
+- **原生 `QueueDock` 同宽贴合按需抽屉 (`conversation.input.dock`, `order: 99`)**：仅在存在待选参数、用户主动打开修改对比或报错时渲染；严格对齐 `--dsh-composer-card-max-width` / `--dsh-composer-side-clearance` / `--dsh-composer-dock-inset` / `--dsh-composer-stack-gap`，紧贴输入框卡片正上沿；全部待选参数点选完毕后延迟 `350ms` 自动优雅收起；报错条在用户编辑草稿后自动关闭。
+- **消费级文案升级**：统一优化风格显示名称为 `自动识别`、`编程开发`、`视觉创作`、`深度调研`、`任务规划`、`日常通用`（内部 ID 与旧别名 `generic`/`design` 映射保持不变）；设置页精简为「默认优化风格」「响应速度与模型」「智能上下文」三组，移除多余的应用方式开关。
+
+## [1.0.0] — 2026-12-20
+
+里程碑式架构重构：将 `dsh-prompt-enhance` 从「盲盒纯文本扩写器」升维为面向 DSH 0.3.0+ 的「上下文感知型意图编译器（Intent Compiler）」，同时 100% 向下兼容 `dsh-need-cards` 的两步 HTTP 调用与 12 个稳定错误码。
+
+### 新增与重构
+- **DSH 0.3.0+ 兼容与双代哨兵**：`engines.dsh` 与 `peerDependencies` 拓宽至 `>=0.2.1-rc.2 <0.4.0`；`tests/contract-sentinel.mjs` 内置只读 ASAR 读取并优先读取 `dsh-cordis-host-runner/lib/types/api-catalog.js`（回退 `dsh-tool-cordis`），新增 `conversation.input.dock`、`SessionHeader.cwd`、`requestContext` 与 `sessionSkillCatalog` 第 9 项断言；`authorizeRoute` 双代兼容 `connection.admit(req)` 与 `connection.requestRejection(req)`（并在 0.3.0 认证回归中优先复用 `webServer` 传入的 live `peer`）。
+- **四维环境感知 (`lib/context-engine.js`)**：浅层工作区指纹（30s TTL LRU 缓存、上限 16 个 cwd）、`AGENTS.md`/`CLAUDE.md` 前 450 字摘要、可见技能（`sessionSkillCatalog`，300ms 容错降级）、权威对话历史与去重提取最近 5 个非敏感 `recentFiles`。总预算 ≤1200 字，严禁读取 `.env*`/凭据/私钥，严禁编造 `@` 引用。
+- **单一事实源风格引擎 (`prompts/` + `lib/lenses.js`)**：移除 `config/enhance-prompt.md` 双源同步枷锁；内置 `coding`、`creative`、`research`、`agentic`、`general` 等核心准则；默认 `auto` 零跳单次流式路由（首行 `[[LENS:<id>]] [[INTENT:<intent>]]` 剥离器）；支持 `~/.dsh/prompt-enhance/lenses/*.md` 热扩展；兼容旧别名 `generic → general`、`design → creative`。
+- **双速模型路由 (`lib/model-router.js`)**：多字段 `.volatile()` `Config`（`mode` / `reasoningPolicy` / `customProvider` / `customModel` / `applyMode` / `contextGrounding`）；新增鉴权接口 `GET /prompt-enhance/api/models`；参数不兼容自动剥离重试一次。
+- **结构化槽位 AST (`lib/slots-ast.js`)**：移除宿主阻塞式 `ctx.userQuestions.ask` 与自动二次重跑；提供 `parseSlots` 与 0ms `replaceSlotInText`（同步重定位 `@引用` offset）。
+- **流式 NDJSON (`POST /prompt-enhance/api/enhance-stream`)**：实时推送 `meta` → `delta` → `done` / `error`；`res.on('close')` 断开即 abort；同步 `/api/enhance` 复用同一内核并保持 `dsh-need-cards` 100% 兼容。
+- **安装脚本与自检**：`install.sh` 默认 `PROFILE=desktop`，更新为桌面版手动重启提示与 `--check` 自检。
+
 ## [0.7.7] — 2026-11-17
 
 通用模式的**功能优化与缺陷修复**版本:解决模式建议与【待确认】弹窗互相抢占、含 @ 引用草稿无法增强、提问闸门误判、`__init__` 被当作粗体剥离、确认后二次重跑残留【待确认】等问题;新增双向模式建议与多轮历史工具摘要。`engines.dsh` 与框架契约不变。

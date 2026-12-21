@@ -103,13 +103,15 @@ test('安装态:从链接路径能加载插件并以 stub 框架挂载成功', {
   // deadline、dsh-util-crypto 的 randomUUID、dsh-tools 的 defineTool)全部解析成功
   assert.doesNotThrow(() => mod.apply(ctx, { diagFile: '' }), 'apply() 不应抛错')
 
-  // 路由面:v0.7.0 恰好三条,且全部在受保护前缀下
+  // 路由面:v1.0 恰好五条,且全部在受保护前缀下
   const paths = [...routes.keys()].sort()
   assert.deepEqual(paths, [
     '/prompt-enhance/api/enhance',
+    '/prompt-enhance/api/enhance-stream',
+    '/prompt-enhance/api/models',
     '/prompt-enhance/api/modes',
     '/prompt-enhance/api/token',
-  ], '路由面应为三条(图标路由已删除)')
+  ], '路由面应为五条')
 
   // 工具面:diag 恒在(零成本),selftest 默认关闭
   const names = tools.map((t) => t.name).sort()

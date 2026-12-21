@@ -12,6 +12,6 @@ url: https://github.com/Kian-Oraish/dsh-prompt-enchant
 name: Kian-Oraish/dsh-prompt-enchant
 category: usage
 description:
-  en: 'A magic-wand button that turns colloquial chat input into precise, structured instructions via a standalone LLM call, leaving /plan-style command claims and @file references untouched; ships a persona-mode switcher in the DSH settings backend and a six-sub-mode universal-formula design layer for image/video prompts.'
-  zh: '魔法棒按钮:把对话框里的口语化输入经独立 LLM 调用增强为精准、结构化的指令,并保持 /plan 类命令声明与 @ 文件引用原样不动;附带 DSH 设置后台里的人设模式切换与图像/视频提示词的六子模式通用公式设计层。'
-tarball: https://github.com/Kian-Oraish/dsh-prompt-enchant/releases/latest/download/dsh-prompt-enhance-0.5.1.tgz
+  en: 'A context-aware prompt enhancement button for DSH 0.3.0+ with zero-dock in-place revert, an on-demand inset drawer for up to two clarification pills or inline diff, full-strength auto routing across six built-in styles (coding, visual creation, code animation, research, task planning, general) plus custom hot-loaded styles, relevance-ranked skill context with isolation, and lossless /plan and @file reference preservation.'
+  zh: '面向 DSH 0.3.0+ 的上下文感知提示词增强插件：常态零顶栏、原位单键无损还原与恢复、按需内嵌补充细节胶囊（上限 2 项）与词块级修改对比；默认满血自动识别并内置编程开发、视觉创作、代码动画、深度调研、任务规划与日常通用六大风格（支持本地热扩展）、按相关性筛选技能且隔离无关工作区背景，完整保留 /plan 与 @ 文件引用。'
+tarball: https://github.com/Kian-Oraish/dsh-prompt-enchant/releases/latest/download/dsh-prompt-enhance-1.2.0.tgz

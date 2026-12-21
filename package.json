@@ -1,8 +1,8 @@
 {
   "name": "dsh-prompt-enhance",
-  "version": "0.7.7",
+  "version": "1.2.0",
   "icon": "./icon.svg",
-  "description": "提示词附魔棒 (dsh-prompt-enchant):DSH Web 对话输入框的灵活自适应提示词增强插件(磁盘常驻版,重启自动加载;支持人设模式切换)",
+  "description": "提示词增强 v1.2 · 一键优化你的对话提示词：满血自动识别（含独立代码动画风格）、相关性技能检索与环境隔离、待选参数上限收敛，保留原位无损还原与原生按需抽屉。",
   "type": "module",
   "main": "lib/index.js",
   "scripts": {
@@ -21,7 +21,7 @@
   },
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.2.1-rc.2 <0.3.0"
+    "dsh": ">=0.2.1-rc.2 <0.4.0"
   },
   "dsh": {
     "manifestVersion": 1,
@@ -39,9 +39,9 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2 <0.3.0",
-    "@deepseek-ai/dsh-timeout": ">=0.2.1-rc.2 <0.3.0",
-    "@deepseek-ai/dsh-util-crypto": ">=0.2.1-rc.2 <0.3.0",
+    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-timeout": ">=0.2.1-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-util-crypto": ">=0.2.1-rc.2 <0.4.0",
     "@deepseek-ai/schemastery": ">=3.18.0"
   },
   "devDependencies": {
@@ -52,6 +52,7 @@
     "dsh",
     "deepseek-harness",
     "prompt-enhancement",
+    "intent-compiler",
     "cordis-plugin",
     "ai"
   ],
@@ -65,12 +66,16 @@
     "icon.svg",
     "lib/index.js",
     "lib/client.js",
+    "lib/context-engine.js",
+    "lib/lenses.js",
+    "lib/model-router.js",
+    "lib/slots-ast.js",
     "lib/modes.js",
     "lib/ref-guard.js",
     "lib/suggest.js",
     "lib/confirm.js",
+    "prompts/",
     "cordis.patch.yml",
-    "config/",
     "assets/icons/",
     "assets/logo.svg",
     "README.md",

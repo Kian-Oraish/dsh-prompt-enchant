@@ -800,8 +800,8 @@ test('真机链路:客户端中途断开 → 中止且不写响应(不挂住连�
 // ---------------------------------------------------------------------------
 // 10. 通用模式功能缺陷回归测试(流程抢占 / 提问闸门 / 双下划线保留 / 工具历史)
 // ---------------------------------------------------------------------------
-test('跨模式建议(suggestedMode !== null)时不抢先触发通用模式确认弹窗', async () => {
-  const llm = makeRecordingLlm('【画面】弹吉他的猫【待确认:画幅(1:1/9:16)】\n[[MODE:design]]')
+test('非阻塞槽位返回：不调用 userQuestions.ask，直接返回结构化 slots 数组', async () => {
+  const llm = makeRecordingLlm('[[LENS:creative]] [[INTENT:fill]]\n【画面】弹吉他的猫【待确认:画幅(1:1/9:16)】')
   let askCalled = false
   const agents = { get: () => 'root-agent', roots: () => ['root-agent'] }
   const userQuestions = { ask: async () => { askCalled = true; return { answers: [{ id: 'pwe-q-0', selected: ['1:1'] }] } } }
@@ -816,13 +816,17 @@ test('跨模式建议(suggestedMode !== null)时不抢先触发通用模式确�
   await route.handler(req, res)
   const payload = JSON.parse(res.body)
   assert.equal(payload.ok, true)
-  assert.equal(payload.suggestedMode, 'design')
-  assert.equal(askCalled, false, '存在跨模式建议时不应在旧模式下抢先弹窗')
-  assert.equal(llm.calls.length, 1, '不应触发旧模式下的二次重跑')
+  assert.equal(payload.suggestedMode, null)
+  assert.equal(payload.lens, 'creative')
+  assert.ok(Array.isArray(payload.slots) && payload.slots.length === 1)
+  assert.equal(payload.slots[0].element, '画幅')
+  assert.deepEqual(payload.slots[0].candidates, ['1:1', '9:16'])
+  assert.equal(askCalled, false, 'v1.0 已移除服务端阻塞式 userQuestions.ask')
+  assert.equal(llm.calls.length, 1, '零跳单次调用，绝不重跑第二次')
 })
 
 test('含“这么/哪些”的任务构建指令不误触发提问闸门重试,且保留 __init__ 标识符', async () => {
-  const llm = makeRecordingLlm('请在类的 __init__ 方法中利用 __dirname 读取配置文件,并输出校验结果。')
+  const llm = makeRecordingLlm('[[LENS:coding]] [[INTENT:fill]]\n请在类的 `__init__` 方法中利用 `__dirname` 读取配置文件,并输出校验结果。')
   const { webServer } = await loadPlugin({ llm })
   const route = webServer.routes.get(ENHANCE_PATH)
   const token = await fetchToken(webServer)
@@ -834,9 +838,10 @@ test('含“这么/哪些”的任务构建指令不误触发提问闸门重试,
   await route.handler(req, res)
   const payload = JSON.parse(res.body)
   assert.equal(payload.ok, true)
+  assert.equal(payload.lens, 'coding')
   assert.equal(llm.calls.length, 1, '不应被误判为提问而触发二次校验重试')
-  assert.ok(payload.enhanced.includes('__init__'), '__init__ 双下划线不应被当成 Markdown 粗体剥离')
-  assert.ok(payload.enhanced.includes('__dirname'), '__dirname 双下划线不应被剥离')
+  assert.ok(payload.enhanced.includes('`__init__`'), 'coding 透镜保留反引号与 __init__')
+  assert.ok(payload.enhanced.includes('`__dirname`'), 'coding 透镜保留反引号与 __dirname')
 })
 
 test('历史派生:包含轻量工具调用摘要且超长消息保留首尾两端', async () => {

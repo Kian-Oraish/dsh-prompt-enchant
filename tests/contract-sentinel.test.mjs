@@ -12,6 +12,6 @@ const SKIP = process.env.PE_SKIP_SENTINEL === '1'
 
 test('框架契约哨兵:本插件依赖的每一条框架契约都还在', { skip: SKIP ? 'PE_SKIP_SENTINEL=1' : false }, () => {
   const { failed, text, results } = runSentinel()
-  assert.ok(results.length >= 8, `哨兵应至少有 8 条断言,实际 ${results.length}`)
+  assert.ok(results.length >= 9, `哨兵应至少有 9 条断言,实际 ${results.length}`)
   assert.equal(failed.length, 0, `框架契约漂移 ${failed.length} 条:\n${text}`)
 })

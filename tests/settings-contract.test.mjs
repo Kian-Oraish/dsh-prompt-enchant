@@ -92,9 +92,9 @@ test('rc.2 形状:模式从反应式 Config 引用读取,并注册 configure({au
     assert.equal(node.meta?.volatile, true, '支持 .volatile() 的框架下 mode 必须声明为 volatile')
   }
 
-  // 2) 反应式引用被真正读取:diag 报 design,而不是兜底 generic
+  // 2) 反应式引用被真正读取:legacy 'design' 自动映射到 canonical 'creative'
   assert.equal(value.settings.configBound, true, 'configBound 应为 true(Config 引用已绑定)')
-  assert.equal(value.settings.mode, 'design', '模式应来自 Config 引用')
+  assert.equal(value.settings.mode, 'creative', 'legacy design 应规范化为 creative')
   assert.equal(value.settings.failed, false, '新契约下不应进入旧的失败分支')
 
   // 3) configure({auto:false}) 策略已注册,且归属本插件 fiber
@@ -104,16 +104,16 @@ test('rc.2 形状:模式从反应式 Config 引用读取,并注册 configure({au
   assert.ok(injected.some((n) => n.includes('settings')), '应通过 ctx.inject 等待 settings 服务')
 })
 
-test('rc.2 形状:Config 值非法时回退默认模式,且不得误报成功', async () => {
+test('rc.2 形状:Config 值非法时回退默认透镜 auto,且不得误报成功', async () => {
   const { value } = await mount({ config: { mode: { get: () => '不存在的模式' } } })
-  assert.equal(value.settings.mode, 'generic', '非法值应回退默认模式')
+  assert.equal(value.settings.mode, 'auto', '非法值应回退默认 auto')
   assert.equal(value.settings.configBound, true, '绑定状态仍为 true')
   assert.equal(value.settings.registered, false, '新契约下 registered 必须为 false,不得误报')
 })
 
-test('旧框架形状:普通 config 值仍被读取(不因新契约回归)', async () => {
+test('旧框架形状:普通 config 值仍被读取(design→creative 兼容映射)', async () => {
   const { value } = await mount({ config: { mode: 'design' } })
-  assert.equal(value.settings.mode, 'design', '普通值形态也应读得出模式')
+  assert.equal(value.settings.mode, 'creative', '普通值形态也应读得出并完成别名映射')
   assert.equal(value.settings.configBound, true, 'mode 键存在即视为绑定')
 })
 
@@ -129,12 +129,12 @@ test('只有旧契约(register 存在、无 config 引用)时,走命名空间兜
   assert.equal(calls.length, 1, '旧契约下应调用 settings.register')
   assert.equal(calls[0].ns, 'prompt-enhance', '命名空间名不应变')
   assert.equal(value.settings.registered, true, '旧契约注册成功应如实上报')
-  assert.equal(value.settings.mode, 'design', '模式应来自旧命名空间')
+  assert.equal(value.settings.mode, 'creative', '旧命名空间 design 应规范化为 creative')
 })
 
-test('settings 服务缺席:不崩、不误报,模式回退默认', async () => {
+test('settings 服务缺席:不崩、不误报,模式回退默认 auto', async () => {
   const { value, configureCalls } = await mount({ config: {}, settings: undefined, withInject: false })
-  assert.equal(value.settings.mode, 'generic', '服务缺席时模式回退默认')
+  assert.equal(value.settings.mode, 'auto', '服务缺席时模式回退默认 auto')
   assert.equal(value.settings.policy, false, '无服务时不得声称注册了策略')
   assert.equal(value.settings.registered, false, '无服务时不得声称注册了命名空间')
   assert.equal(configureCalls.length, 0, '无 configure 能力时不应调用')
