@@ -3,6 +3,15 @@
 本文件记录 dsh-prompt-enhance(提示词附魔棒)的版本变更。
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/),版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.2.1] — 2026-12-26
+
+修复因已删除/失效的自定义优化模型（如旧 `customProvider: hsyq`）触发 `NO_ADAPTER` 并被错误归类为 `HTTP 500 [INTERNAL]` 的问题。
+
+### 修复
+- **自定义与默认模型可用性校验 (`lib/model-router.js`)**：`resolveModelRoute()` 在选用专属模型、会话模型或全局默认模型前校验 provider/model 是否仍存在于活跃 `listProviders()` / `listModels()`；失效时自动向后无缝回退，且兜底分支遍历全部 provider（不再仅检查 `providers[0]`）。
+- **运行时自愈与结构化 `LlmError.code` 映射 (`lib/index.js`)**：`callLlmAttempts()` 保留 `reason.failure.code`（支持 `UNSUPPORTED_REASONING_EFFORT` / `UNSUPPORTED_OPTION` 自动剥离参数重试）；`compilePrompt()` 对 `custom` 路由抛出 `NO_ADAPTER` / `UNKNOWN_MODEL` 时自动回退会话/默认模型重试一次；`errorPayload()` 识别 DSH 0.3.0+ `LlmError.code` 并映射至 `NO_MODEL` (503) / `MODEL_ERROR` (502) / `EMPTY_MODEL_OUTPUT` (502) / `CANCELLED` (499) / `TIMEOUT` (504)，保持不泄漏内部原文。
+- **设置页失效模型提示 (`lib/client.js`)**：当已保存的自定义模型不在当前可用列表中时，在「优化模型」下拉框明确显示 `已失效：<provider> · <model>（自动跟随当前对话模型）`。
+
 ## [1.2.0] — 2026-12-21
 
 模式内核与路由底层精修 + 零隐私演示图集与双语文档焕新：保留 v1.1 前端 Zero-Dock 无感交互及全部对外 API 契约不变，根治 6 个底层优化质量硬伤并修复深色主题选中态对比度。

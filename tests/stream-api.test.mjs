@@ -390,3 +390,138 @@ test('端到端追问预算封顶：模型产出 4 个【待确认】时硬收�
   assert.ok(payload.enhanced.includes('【画质】4K'), '第 3 个槽位应收敛为首候选值 4K')
   assert.ok(payload.enhanced.includes('【色调】冷调'), '第 4 个槽位应收敛为首候选值 冷调')
 })
+
+test('失效 customProvider (如 hsyq) 自动跳过并无缝回退到会话/默认模型', async () => {
+  const seen = []
+  const llm = {
+    listProviders: () => [{ id: 'opendesign', name: 'OpenDesign' }, { id: 'deepseek-account', name: 'DeepSeek' }],
+    listModels: async (id) => (id === 'opendesign' ? [{ id: 'deepseek-v4.1-flash-1214', name: 'Flash' }] : [{ id: 'deepseek-flash', name: 'DS Flash' }]),
+    stream(opts) {
+      seen.push({ provider: opts.provider, model: opts.model })
+      return (async function* () {
+        yield { type: 'text-delta', text: '[[LENS:general]] [[INTENT:micro]]\n已通过回退模型完成优化' }
+        yield { type: 'finish', reason: { kind: 'stop' } }
+      })()
+    },
+  }
+  const agentDefaultModel = {
+    currentSelection: () => ({ provider: 'deepseek-account', model: 'deepseek-flash' }),
+  }
+  const out = await withServer(
+    llm,
+    { mode: 'auto', customProvider: 'hsyq', customModel: 'deepseek-v4-1-flash-261214' },
+    { agentDefaultModel },
+    ({ port, token }) => makeHttpPost(port, ENHANCE_PATH, { text: '测试失效专属模型回退' }, { 'x-prompt-enhance-token': token }),
+  )
+  assert.equal(out.status, 200)
+  const payload = JSON.parse(out.body)
+  assert.equal(payload.ok, true)
+  assert.deepEqual(seen, [{ provider: 'deepseek-account', model: 'deepseek-flash' }])
+})
+
+test('兜底路由跳过空模型列表的 providers[0]，继续扫描后续 provider', async () => {
+  const seen = []
+  const llm = {
+    listProviders: () => [{ id: 'empty-provider', name: 'Empty' }, { id: 'valid-provider', name: 'Valid' }],
+    listModels: async (id) => (id === 'valid-provider' ? [{ id: 'fast-model', name: 'Fast' }] : []),
+    stream(opts) {
+      seen.push({ provider: opts.provider, model: opts.model })
+      return (async function* () {
+        yield { type: 'text-delta', text: '[[LENS:general]] [[INTENT:micro]]\n兜底命中第二个可用渠道' }
+        yield { type: 'finish', reason: { kind: 'stop' } }
+      })()
+    },
+  }
+  const out = await withServer(llm, {}, {}, ({ port, token }) =>
+    makeHttpPost(port, ENHANCE_PATH, { text: '测试多渠道兜底' }, { 'x-prompt-enhance-token': token }),
+  )
+  assert.equal(out.status, 200)
+  assert.deepEqual(seen, [{ provider: 'valid-provider', model: 'fast-model' }])
+})
+
+test('结构化 LlmError.code 准确映射为 NO_MODEL / MODEL_ERROR，绝不误报 INTERNAL 或泄漏原文', async () => {
+  // 1) NO_ADAPTER → 503 NO_MODEL
+  const noAdapterLlm = {
+    listProviders: () => [{ id: 'p1', name: 'P1' }],
+    listModels: async () => [{ id: 'm1', name: 'M1' }],
+    stream() {
+      return (async function* () {
+        const e = new Error('no adapter registered for provider "hsyq"')
+        e.code = 'NO_ADAPTER'
+        throw e
+      })()
+    },
+  }
+  const outNo = await withServer(noAdapterLlm, { mode: 'general' }, {}, ({ port, token }) =>
+    makeHttpPost(port, ENHANCE_PATH, { text: '触发无适配器错误' }, { 'x-prompt-enhance-token': token }),
+  )
+  assert.equal(outNo.status, 503)
+  const pNo = JSON.parse(outNo.body)
+  assert.equal(pNo.code, 'NO_MODEL')
+  assert.ok(!outNo.body.includes('hsyq'), '错误响应不得泄漏内部 provider 原文')
+
+  // 2) AUTH / RATE_LIMIT → 502 MODEL_ERROR
+  const authLlm = {
+    listProviders: () => [{ id: 'p1', name: 'P1' }],
+    listModels: async () => [{ id: 'm1', name: 'M1' }],
+    stream() {
+      return (async function* () {
+        const e = new Error('invalid api key sk-secret-xyz')
+        e.code = 'AUTH'
+        throw e
+      })()
+    },
+  }
+  const outAuth = await withServer(authLlm, { mode: 'general' }, {}, ({ port, token }) =>
+    makeHttpPost(port, ENHANCE_PATH, { text: '触发鉴权错误' }, { 'x-prompt-enhance-token': token }),
+  )
+  assert.equal(outAuth.status, 502)
+  const pAuth = JSON.parse(outAuth.body)
+  assert.equal(pAuth.code, 'MODEL_ERROR')
+  assert.ok(!outAuth.body.includes('sk-secret-xyz'), '错误响应不得泄漏密钥')
+
+  // 3) finish.reason = error + code = RATE_LIMIT → 502 MODEL_ERROR
+  const rateLlm = {
+    listProviders: () => [{ id: 'p1', name: 'P1' }],
+    listModels: async () => [{ id: 'm1', name: 'M1' }],
+    stream() {
+      return (async function* () {
+        yield { type: 'finish', reason: { kind: 'error', failure: { code: 'RATE_LIMIT', message: 'too many requests secret-detail' } } }
+      })()
+    },
+  }
+  const outRate = await withServer(rateLlm, { mode: 'general' }, {}, ({ port, token }) =>
+    makeHttpPost(port, ENHANCE_PATH, { text: '触发限流错误' }, { 'x-prompt-enhance-token': token }),
+  )
+  assert.equal(outRate.status, 502)
+  const pRate = JSON.parse(outRate.body)
+  assert.equal(pRate.code, 'MODEL_ERROR')
+  assert.ok(!outRate.body.includes('secret-detail'))
+})
+
+test('结构化 UNSUPPORTED_REASONING_EFFORT 错误码触发自动剥离 reasoningEffort 重试一次', async () => {
+  const seen = []
+  const llm = {
+    listProviders: () => [{ id: 'p1', name: 'P1' }],
+    listModels: async () => [{ id: 'm1', name: 'M1' }],
+    stream(opts) {
+      seen.push({ reasoningEffort: opts.reasoningEffort })
+      if (opts.reasoningEffort === 'low') {
+        return (async function* () {
+          yield { type: 'finish', reason: { kind: 'error', failure: { code: 'UNSUPPORTED_REASONING_EFFORT', message: 'rejected' } } }
+        })()
+      }
+      return (async function* () {
+        yield { type: 'text-delta', text: '剥离参数后成功' }
+        yield { type: 'finish', reason: { kind: 'stop' } }
+      })()
+    },
+  }
+  const out = await withServer(llm, { mode: 'general', reasoningPolicy: 'low' }, {}, ({ port, token }) =>
+    makeHttpPost(port, ENHANCE_PATH, { text: '测试结构化参数降级' }, { 'x-prompt-enhance-token': token }),
+  )
+  assert.equal(out.status, 200)
+  assert.equal(seen.length, 2)
+  assert.equal(seen[0].reasoningEffort, 'low')
+  assert.equal(seen[1].reasoningEffort, undefined)
+})

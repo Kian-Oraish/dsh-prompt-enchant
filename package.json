@@ -1,6 +1,6 @@
 {
   "name": "dsh-prompt-enhance",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "icon": "./icon.svg",
   "description": "提示词增强 v1.2 · 一键优化你的对话提示词：满血自动识别（含独立代码动画风格）、相关性技能检索与环境隔离、待选参数上限收敛，保留原位无损还原与原生按需抽屉。",
   "type": "module",
