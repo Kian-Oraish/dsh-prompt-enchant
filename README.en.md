@@ -104,14 +104,14 @@ Stable error codes: `CANCELLED`, `TIMEOUT`, `INPUT_TOO_LONG`, `EMPTY_INPUT`, `BA
 
 ## Requirements & Verification
 
-- **Compatibility**: `DeepSeek Harness >= 0.2.1-rc.2 < 0.4.0` (verified against `0.3.0-rc.4`), `Node.js >= 20`.
+- **Compatibility**: `DeepSeek Harness >= 0.2.1-rc.2 < 0.5.0` (verified against `0.4.0-rc.1`), `Node.js >= 20`.
 - **Zero build step**: Native ESM Host + single pre-built `lib/client.js` bundle with zero runtime npm dependencies.
 
 ```bash
 # Verify symlink, manifest, config, and contract sentinel
 ./install.sh --check
 
-# Run full unit tests and DSH 0.3.0-rc.4 contract sentinel
+# Run full unit tests and DSH 0.4.0-rc.1 contract sentinel
 NODE="$HOME/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node"
 "$NODE" --test tests/*.test.mjs
 "$NODE" tests/contract-sentinel.mjs

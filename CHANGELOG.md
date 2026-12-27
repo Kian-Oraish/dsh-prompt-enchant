@@ -3,6 +3,15 @@
 本文件记录 dsh-prompt-enhance(提示词附魔棒)的版本变更。
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/),版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.2.2] — 2026-12-27
+
+同步适配 **DeepSeek Harness 0.4.0-rc.1**（及整个 `0.4.x` 系列），并收紧契约哨兵对预发布版上界的校验。
+
+### 变更与修复
+- **DSH 0.4.x 兼容声明 (`package.json`)**：将顶层 `engines.dsh` 与 `@deepseek-ai/dsh-{tools,timeout,util-crypto}` 的 `peerDependencies` 上界由 `<0.4.0` 拓宽至 `<0.5.0`（`>=0.2.1-rc.2 <0.5.0`），确保在 `0.4.0-rc.1` 及后续 `0.4.0` 正式版上均能通过 `dsh-app-boot` 的 `evaluatePluginCompatibility` 兼容闸。
+- **契约哨兵预发布上界加固 (`tests/contract-sentinel.mjs`)**：第 8 项断言在检测到 prerelease 框架版本（如 `0.4.0-rc.1`）时，除校验预发布版本外同步校验其对应正式版（`0.4.0`），杜绝 semver `0.4.0-rc.1 < 0.4.0` 掩盖上界过窄的假通过。
+- **0.4.0-rc.1 全量契约核验**：逐项比对 `0.3.0-rc.5 → 0.4.0-rc.1` 宿主与客户端目录，确认 `connection:authentication` 改名不影响已复用 `webServer` live `peer` 的 `authorizeRoute` 鉴权路径，`webServer` / `settings` / `tools` / `llm` / `sessions` / `sessionSkillCatalog` / `configForms` / 三个 UI 槽位及 `--dsh-composer-*` 令牌均保持兼容；契约哨兵 9/9、单测 121/121 全部通过。
+
 ## [1.2.1] — 2026-12-26
 
 修复因已删除/失效的自定义优化模型（如旧 `customProvider: hsyq`）触发 `NO_ADAPTER` 并被错误归类为 `HTTP 500 [INTERNAL]` 的问题。

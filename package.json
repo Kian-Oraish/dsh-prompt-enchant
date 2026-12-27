@@ -1,6 +1,6 @@
 {
   "name": "dsh-prompt-enhance",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "icon": "./icon.svg",
   "description": "提示词增强 v1.2 · 一键优化你的对话提示词：满血自动识别（含独立代码动画风格）、相关性技能检索与环境隔离、待选参数上限收敛，保留原位无损还原与原生按需抽屉。",
   "type": "module",
@@ -21,7 +21,7 @@
   },
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.2.1-rc.2 <0.4.0"
+    "dsh": ">=0.2.1-rc.2 <0.5.0"
   },
   "dsh": {
     "manifestVersion": 1,
@@ -39,9 +39,9 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2 <0.4.0",
-    "@deepseek-ai/dsh-timeout": ">=0.2.1-rc.2 <0.4.0",
-    "@deepseek-ai/dsh-util-crypto": ">=0.2.1-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2 <0.5.0",
+    "@deepseek-ai/dsh-timeout": ">=0.2.1-rc.2 <0.5.0",
+    "@deepseek-ai/dsh-util-crypto": ">=0.2.1-rc.2 <0.5.0",
     "@deepseek-ai/schemastery": ">=3.18.0"
   },
   "devDependencies": {

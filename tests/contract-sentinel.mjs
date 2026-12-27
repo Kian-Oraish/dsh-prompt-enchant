@@ -659,7 +659,14 @@ check('8', '顶层 engines.dsh 区间覆盖当前框架版本', () => {
   } catch { /* fallback to minimalSatisfies */ }
   assert(satisfiesFn(version, range),
     `当前框架 ${version} 不满足 engines.dsh="${range}"`)
-  return `框架 ${version} ∈ "${range}"(includePrerelease)`
+  // 若当前框架为 prerelease（如 0.4.0-rc.1），同步校验对应正式版（0.4.0），
+  // 防止 semver 中 0.4.0-rc.1 < 0.4.0 掩盖上界过窄（如 <0.4.0）的问题。
+  const releaseBase = version.replace(/-.+$/, '')
+  if (releaseBase !== version) {
+    assert(satisfiesFn(releaseBase, range),
+      `当前框架 ${version} 对应正式版 ${releaseBase} 不满足 engines.dsh="${range}"（上界需覆盖该次版本）`)
+  }
+  return `框架 ${version}${releaseBase !== version ? ` (及 ${releaseBase})` : ''} ∈ "${range}"(includePrerelease)`
 })
 
 // --- 9. v1.0 新增：四维环境感知与 Intent Dock 标准 Props -------------------

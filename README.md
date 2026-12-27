@@ -126,14 +126,14 @@ order: 80
 
 ## 安装、体检与兼容性
 
-- **环境要求**：`DeepSeek Harness >= 0.2.1-rc.2 < 0.4.0`（已在 `0.3.0-rc.4` 桌面版完成契约哨兵与静态兼容体检），`Node.js >= 20`。
+- **环境要求**：`DeepSeek Harness >= 0.2.1-rc.2 < 0.5.0`（已在 `0.4.0-rc.1` 桌面版完成契约哨兵与静态兼容体检），`Node.js >= 20`。
 - **零构建依赖**：纯原生 ESM Host 模块 + 单文件预置 `lib/client.js`，无打包步骤，零第三方运行时依赖。
 
 ```bash
 # 挂载检查（默认面向 ~/.dsh/profiles/desktop）
 ./install.sh --check
 
-# 运行全套单元测试与 DSH 0.3.0-rc.4 框架契约哨兵
+# 运行全套单元测试与 DSH 0.4.0-rc.1 框架契约哨兵
 NODE="$HOME/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node"
 "$NODE" --test tests/*.test.mjs
 "$NODE" tests/contract-sentinel.mjs
